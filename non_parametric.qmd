@@ -1,16 +1,16 @@
 # Non-parametric Models {#sec-nonparametric}
 
-Neural networks have adaptable complexity in the sense that we can try different architectures and use cross-validation to pick one that works well on our data. In this chapter we turn to models that adapt their complexity *automatically* to the training data: the name *non-parametric* is misleading: these methods do have parameters, but the size of the parameterization can grow as we acquire more data, rather than being fixed in advance.
+Most of the models we have studied so far have a fixed, finite set of parameters whose number is decided before we see any data: a linear model has one weight per feature, and a neural network has whatever its architecture dictates. This chapter collects several classical methods that work differently:
 
-The methods we consider here tend to have the form of a composition of simple models:
+-   *Nearest neighbor models* (@sec-np_nn), where we don't process data at training time, but do all the work when making predictions, by looking for the closest training example(s) to a given new data point.
 
--   *Nearest neighbor models*: @sec-np_nn where we don't process data at training time, but do all the work when making predictions, by looking for the closest training example(s) to a given new data point.
+-   *$k$-means clustering* (@sec-clustering), where we partition unlabeled data into $k$ groups based on similarity.
 
--   *$k$-means clustering methods*: @sec-clustering where we partition data into groups based on similarity without predefined labels, adapting complexity by adjusting the number of clusters.
+-   *Tree models* (@sec-np_trees), where we partition the input space and use different simple predictions on different regions of the space.
 
--   *Tree models*: @sec-np_trees where we partition the input space and use different simple predictions on different regions of the space; the hypothesis space can become arbitrarily large allowing finer and finer partitions of the input space.
+-   *Ensemble methods* (@sec-ensembles), in which we train several base learners and combine their outputs; this decreases the estimation error. We focus on *bagging* and *random forests* applied to trees.
 
--   *Ensemble methods*: @sec-ensembles in which we train several base learners and combine their outputs; this decreases the estimation error. We focus on *bagging* and *random forests* applied to trees.
+These are all called *non-parametric* methods. The name is misleading: these methods do have parameters. What they lack is a functional form, or a probability model of the data, that is fixed before we see the data; instead, the shape of the model is determined by the data itself. Often this means that the size of the parameterization grows as we acquire more data: a nearest-neighbor model stores the entire training set, and a tree can keep splitting, partitioning the input space more and more finely. $k$-means is non-parametric in the first sense only: it does not posit a probability model for the data, but for a fixed $k$ it is described by exactly $k$ cluster means, no matter how much data we have.
 
 Even in the era of large neural networks, these methods are worth knowing: they are fast, have few hyperparameters, often perform competitively, and can be more interpretable (decision trees are directly readable; nearest neighbors can point to the training examples behind a prediction).
 
@@ -357,4 +357,4 @@ In what follows, $B$, $m$, and $n$ are hyperparameters of the algorithm.
 
 ## Summary
 
-The methods in this chapter all share one trait: their complexity grows with the data, rather than being fixed by an architecture chosen up front. *Nearest neighbors* uses a distance metric to defer all the work to query time. *k-means* applies the same distance machinery to discover clusters in unlabeled data. *Trees* take a different route, partitioning the input space by axis-aligned splits, with no distance needed. *Ensembles* (bagging and random forests) average many trees to drive down variance. None of these require the kind of architectural search that neural networks do, and yet all of them are competitive baselines worth reaching for first.
+The methods in this chapter are all non-parametric: none of them commits in advance to a functional form or a probability model for the data, and the model's shape comes from the data itself. *Nearest neighbors* uses a distance metric and defers all the work to query time. *k-means* applies the same distance machinery to discover a fixed number of clusters in unlabeled data. *Trees* take a different route, partitioning the input space by axis-aligned splits, with no distance needed. *Ensembles* (bagging and random forests) average many trees to drive down variance. For nearest neighbors and trees, complexity also grows with the data, rather than being fixed by an architecture chosen up front. All of these methods still have hyperparameters to choose (such as $k$, the leaf size, or the number of trees), but they are cheap to fit, and for supervised problems nearest neighbors and random forests are competitive baselines worth reaching for first.
