@@ -68,7 +68,7 @@ $${#eq-kmeans_obj}
 
 where $\mu^{(j)} = \frac{1}{N_j} \sum_{i=1}^n \mathbb{1}(y^{(i)} = j) x^{(i)}$ is the mean of cluster $j$, $N_j = \sum_i \mathbb{1}(y^{(i)} = j)$ is its size, and $\mathbb{1}(\cdot)$ is the indicator function. Each inner sum is one cluster's within-cluster variance; the outer sum totals these across all $k$ clusters.
 
-The k-means algorithm minimizes this loss by alternating two steps: (1) reassign each datapoint to the cluster with the nearest mean, and (2) recompute each cluster mean from the points now assigned to it. Both steps are non-increasing in the loss, so the algorithm converges. @fig-kmeans_iters shows the first three iterations on our toy dataset; @fig-kmeans_converged shows the converged result after four iterations.
+The k-means algorithm minimizes this loss by alternating two steps: (1) reassign each datapoint to the cluster with the nearest mean, and (2) recompute each cluster mean from the points now assigned to it. Neither step can increase the loss, and there are only finitely many ways to assign $n$ points to $k$ clusters, so the algorithm converges. @fig-kmeans_iters shows the first three iterations on our toy dataset; @fig-kmeans_converged shows the converged result after four iterations.
 
 ![The first three steps of running the k-means algorithm on this data. Datapoints are colored according to the cluster to which they are assigned. Cluster means are the larger X's with black outlines.](figures/kmeans_iters.png){#fig-kmeans_iters width="100%"}
 
@@ -107,13 +107,15 @@ In full detail:
 \end{algorithm}
 ```
 
+If a cluster ends up with no points assigned to it ($N_j = 0$), its mean update is undefined; a common fix is to leave that mean where it is, or to re-initialize it at a randomly chosen datapoint.
+
 #### Using gradient descent to minimize the k-means objective
 
-We can also use gradient descent. Rewrite the objective as a differentiable function of $\mu$ alone, by choosing the optimal assignment for each point on the fly:
+We can also use gradient descent. Rewrite the objective as a function of $\mu$ alone, by choosing the optimal assignment for each point on the fly:
 $$L(\mu) = \sum_{i=1}^n \min_j \lVert x^{(i)} - \mu^{(j)} \rVert^2.$$
-Run gradient descent on $L(\mu)$, then read off the cluster assignments from the optimized $\mu$:
+$L$ is differentiable everywhere except where some point is equally close to two means, so in practice we can run gradient descent on $L(\mu)$, then read off the cluster assignments from the optimized $\mu$:
 $$y^{(i)} = \arg\min_j \lVert x^{(i)} - \mu^{(j)} \rVert^2.$$
-This converges to a local minimum of @eq-kmeans_obj, just like the alternating algorithm; it isn't guaranteed to find the global minimum because $L$ is non-convex.
+Like the alternating algorithm, this typically ends at a local minimum of @eq-kmeans_obj; it isn't guaranteed to find the global minimum because $L$ is non-convex.
 
 ### Practical considerations
 
@@ -259,12 +261,11 @@ and the natural region error is the count of misclassified points:
 $$E_m = \bigl|\{i \in I_m \mid y^{(i)} \neq O_m\}\bigr|.$$
 We will also need the *empirical class probability* in region $m$:
 $$\hat{P}_{m,k} = \frac{\bigl|\{i \in I_m \mid y^{(i)} = k\}\bigr|}{N_m}, \qquad N_m = |I_m|.$$
-For splits, $\hat{P}_{m,j,s}$ denotes the fraction of points in region $m$ falling into one branch of the split $(j, s)$, and $1 - \hat{P}_{m,j,s}$ the other.
 
 #### Splitting criteria {#splitting-criteria}
 
 The greedy algorithm needs a way to decide which split to make next; we measure the "impurity" of a child node and pick the split that decreases impurity most. We use *entropy*:
-$$Q_m(T) = H(I_m) = -\sum_k \hat{P}_{m,k}\log_2 \hat{P}_{m,k},$$
+$$H(I_m) = -\sum_k \hat{P}_{m,k}\log_2 \hat{P}_{m,k},$$
 with the convention $0\log_2 0 = 0$ so $H$ is well-defined when $\hat{P} = 0$.
 
 :::{.callout-note collapse="true"}
@@ -276,8 +277,8 @@ Two other common choices are *misclassification error* $1 - \hat{P}_{m,O_m}$ and
 
 Analogous to regression (where we picked the split minimizing the sum of squared errors $E_{j,s}$), here we pick the split minimizing the weighted-average entropy of the two children:
 $$\hat{H} = \frac{|I^-_{j,s}|}{N_m}\, H(I^-_{j,s}) + \frac{|I^+_{j,s}|}{N_m}\, H(I^+_{j,s}).$$
-This is equivalent to maximizing the *information gain* of the test $x_j = s$:
-$$\text{infoGain}(x_j = s, I_m) = H(I_m) - \hat{H}.$$
+This is equivalent to maximizing the *information gain* of the test $x_j \geq s$:
+$$\text{infoGain}(x_j \geq s, I_m) = H(I_m) - \hat{H}.$$
 
 ### Pruning
 
@@ -299,9 +300,9 @@ There are many variations on the tree theme. One is to employ different regressi
 
 In the relatively simple trees that we've considered, splits have been based on only a single feature at a time, and with the resulting splits being axis-parallel. Other methods for splitting are possible, including consideration of multiple features and linear classifiers based on those, potentially resulting in non-axis-parallel splits. Complexity is a concern in such cases, as many possible combinations of features may need to be considered, to select the best variable combination (rather than a single split variable).
 
-Another generalization is a *hierarchical mixture of experts*, where we make a "soft" version of trees, in which the splits are probabilistic (so every point has some degree of membership in every leaf). Such trees can be trained using a form of gradient descent. Combinations of bagging, boosting, and mixture tree approaches (e.g., *gradient boosted trees*) and implementations are readily available (e.g., XGBoost).
+Another generalization is a *hierarchical mixture of experts*, where we make a "soft" version of trees, in which the splits are probabilistic (so every point has some degree of membership in every leaf). Such trees can be trained using a form of gradient descent.
 
-Trees remain a valuable tool: they are interpretable, fast to train, handle multi-class targets and varied loss functions naturally, and expose feature importance. They also perform surprisingly well in practice; random forests and boosted trees are often used as a baseline against which to evaluate more sophisticated models.
+Trees remain a valuable tool: they are interpretable, fast to train, handle multi-class targets and varied loss functions naturally, and expose feature importance. They also perform surprisingly well in practice; random forests (@sec-ensembles) are often used as a baseline against which to evaluate more sophisticated models.
 
 ## Ensemble methods {#sec-ensembles}
 
