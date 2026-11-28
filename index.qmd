@@ -201,9 +201,9 @@ Recall that the goal of a ML system is typically to estimate or generalize, base
 
 ### Non-parametric models
 
-In some simple cases, in response to queries, we can generate predictions directly from the training data, without the construction of any intermediate model, or more precisely, without the learning of any parameters.
+In some cases, we do not commit to a particular functional form for our model before seeing the data. Instead, the shape of the model is determined by the training data itself. Such models are called *non-parametric*. The name is a little misleading: these models may well have parameters; what they lack is a functional form chosen a priori.
 
-For example, in regression or classification, we might generate an answer to a new query by using the outputs associated with the most similar training examples, as in the *nearest neighbor* method.
+In the simplest case, in response to queries, we can generate predictions directly from the training data, without the construction of any intermediate model. For example, in regression or classification, we might generate an answer to a new query by using the outputs associated with the most similar training examples, as in the *nearest neighbor* method. We study these models in @sec-nonparametric.
 
 ### Parametric models
 
@@ -233,7 +233,7 @@ We will find that minimizing training error alone is often not a good choice: it
 
 A model *class* ${\cal M}$ is a set of possible models, typically parameterized by a vector of parameters $\Theta$. What assumptions will we make about the form of the model? When solving a regression problem using a prediction-rule approach, we might try to find a linear function $h(x ; \theta, \theta_0) = \theta^T x + \theta_0$ that fits our data well. In this example, the parameter vector $\Theta = (\theta, \theta_0)$.
 
-For problem types such as classification, there are huge numbers of model classes that have been considered\...we'll spend much of this course exploring these model classes, especially neural network models. We will almost completely restrict our attention to model classes with a fixed, finite number of parameters. Models that relax this assumption are called "non-parametric" models.
+For problem types such as classification, there are huge numbers of model classes that have been considered\...we'll spend much of this course exploring these model classes, especially neural network models. We will almost completely restrict our attention to model classes with a functional form chosen a priori, whose parameters are then fit to the data. Models that relax this assumption are called "non-parametric" models.
 
 How do we select a model class? In some cases, the ML practitioner will have a good idea of what an appropriate model class is, and will specify it directly. In other cases, we may consider several model classes and choose the best based on some objective function. In such situations, we are solving a *model selection* problem: model selection is to pick a model class ${\cal M}$ from a (usually finite) set of possible model classes, whereas *model fitting* is to pick a particular model in that class, specified by (usually continuous) parameters $\Theta$.
 
